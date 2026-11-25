@@ -58,7 +58,7 @@ items:
         md5sum: 287dec9f1dda9a04988653603887319d
       - url: https://zenodo.org/record/5119008/files/chrM.fa.gz
         src: url
-        ext: gz
+        ext: fasta.gz
         info: https://doi.org/10.5281/zenodo.5119008
         md5sum: 75cad5d1d11a3a7a561200a1f3241ae5
       - url: https://zenodo.org/record/5119008/files/M117C1-ch_1.fq.gz

@@ -50,7 +50,7 @@ recordings:
 
 ---
 
-{% snippet faqs/gtn/galaxy_tested_with.md version="26.1" %}
+{% snippet faqs/gtn/galaxy_tested_with.md version="26.2" %}
 
 Here we will show Galaxy features designed to help with the analysis of large numbers of samples. When you have just a few samples - clicking through them is easy. But once you've got hundreds - it becomes very annoying. In Galaxy we have introduced **Dataset collections** that allow you to combine numerous datasets in a single entity that can be easily manipulated.
 
@@ -75,9 +75,7 @@ https://zenodo.org/record/5119008/files/M117C1-ch_2.fq.gz
 >
 > {% snippet faqs/galaxy/datasets_import_via_link.md format="fastqsanger.gz" %}
 >
-> {% snippet faqs/galaxy/datasets_change_datatype.md format="fastqsanger.gz" %}
->
-> {% snippet topics/assembly/tutorials/vgp_genome_assembly/faqs/dataset_upload_fastqsanger_via_urls.md %}
+> {% snippet faqs/galaxy/datasets_change_datatype.md datatype="fastqsanger.gz" %}
 >
 {: .hands_on}
 
@@ -176,13 +174,14 @@ https://zenodo.org/record/5119008/files/chrM.fa.gz
 
 > <hands-on-title>Map sequencing reads to reference genome</hands-on-title>
 >
-> Run {% tool [Map with BWA-MEM](toolshed.g2.bx.psu.edu/repos/devteam/bwa/bwa_mem/0.7.17.1) %} with the following parameters:
+> Run {% tool [Map with BWA-MEM](toolshed.g2.bx.psu.edu/repos/devteam/bwa/bwa_mem/0.7.19+galaxy2) %} with the following parameters:
 >    - *"Will you select a reference genome from your history or use a built-in index?"*: `Use a genome from history and build index`
 >        - {% icon param-file %} *"Use the following dataset as the reference sequence"*: `chrM.fa.gz` (The mitochondrial genome we just uploaded)
 >    - *"Single or Paired-end reads"*: `Paired Collection`
 >        - {% icon param-file %} *"Select a paired collection"*: `M117-collection` (the collection we built at the beginning of this tutorial.)
 >    - *"Set read groups information?"*: `Do not set`
 >    - *"Select analysis mode"*: `1.Simple Illumina mode`
+>    - *"BAM sorting mode"*: `Sort by chromosomal coordinates`
 >
 > The interface should look like this:
 >
@@ -202,7 +201,7 @@ After we mapped reads against the mitochondrial genome, we can now call variants
 
 > <hands-on-title>Call variants  </hands-on-title>
 >
-> Run {% tool [Call variants](toolshed.g2.bx.psu.edu/repos/iuc/lofreq_call/lofreq_call/2.1.5+galaxy1) %} with the following parameters:
+> Run {% tool [Call variants](toolshed.g2.bx.psu.edu/repos/iuc/lofreq_call/lofreq_call/2.1.5+galaxy3) %} with the following parameters:
 >    - {% icon param-file %} *"Input reads in BAM format"*: `Map with BWA-MEM...` (output of {% tool Map with BWA-MEM %})
 >    - *"Choose the source for the reference genome"*: `History`
 >        - {% icon param-file %} *"Reference"*: `chrM.fa.gz (as fasta)` (Input dataset)
@@ -228,10 +227,12 @@ We will now convert VCF datasets into tab delimited format as it will be easier 
 
 > <hands-on-title>Create table of variants</hands-on-title>
 >
-> Run {% tool [SnpSift Extract Fields](toolshed.g2.bx.psu.edu/repos/iuc/snpsift/snpSift_extractFields/4.3+t.galaxy0) %} with the following parameters:
+> Run {% tool [SnpSift Extract Fields](toolshed.g2.bx.psu.edu/repos/iuc/snpsift/snpSift_extractFields/5.4.0c+galaxy1) %} with the following parameters:
 >    - {% icon param-file %} *"Variant input file in VCF format"*: `Call variants on collection...` (output of {% tool Call variants with LoFreq %})
 >    - *"Fields to extract"*: `CHROM POS REF ALT QUAL DP AF SB DP4`
 >    - *"One effect per line"*: `Yes`
+>    - *"multiple field separator"*: leave blank (default)
+>    - *"empty field text"*: leave blank (default)
 >
 > The interface should look like this:
 >
@@ -256,7 +257,7 @@ We now extracted meaningful fields from VCF datasets. But they still exist as a 
 
 > <hands-on-title>Collapse a collection</hands-on-title>
 >
-> Run {% tool [Collapse Collection](toolshed.g2.bx.psu.edu/repos/nml/collapse_collections/collapse_dataset/4.0) %} with the following parameters:
+> Run {% tool [Collapse Collection](toolshed.g2.bx.psu.edu/repos/nml/collapse_collections/collapse_dataset/5.1.0) %} with the following parameters:
 >    - {% icon param-collection %} *"Collection of files to collapse into single dataset"*: `SnpSift Extract Fields ...` (output of {% tool SnpSift Extract Fields %})
 >    - "*Keep one header line*": `Yes`
 >    - "*Prepend File name*": `Yes`
@@ -266,7 +267,7 @@ We now extracted meaningful fields from VCF datasets. But they still exist as a 
 >
 > ------
 >
-> ![snpsift_interface](../../images/collections/collapse_collection.png)
+> ![collapse_collection_interface](../../images/collections/collapse_collection.png)
 >
 > ------
 >
@@ -274,36 +275,40 @@ We now extracted meaningful fields from VCF datasets. But they still exist as a 
 >
 {: .hands_on}
 
-You can see that this tool takes lines from all collection elements (in our case we have two), add element name as the first column, and pastes everything together. So if we have a collection as an input:
+You can see that this tool takes lines from all collection elements (in our case we have four), adds element name as the first column, and pastes everything together. So if we have a collection as an input:
 
-> <code-in-title>A collection with two items</code-in-title>
-> A collection element named `M117-bl.fq`
+> <code-in-title>A collection with four items</code-in-title>
+> A collection element named `M117-bl.fq`:
 >
 >```
->chrM   152 T C  3707.0 1242 0.99 0 2,2,540,697
->chrM 16519 T C 35149.0 1033 0.99 0 1,1,611,420
+>CHROM	POS	REF	ALT	QUAL	DP	AF	SB	DP4
+>chrM	152	T	C	3707.0	1242	0.995974	0	2,2,540,697
+>chrM	16519	T	C	35149.0	1033	0.998064	0	1,1,611,420
 >```
 >
->A collection element named `M117-ch.fq`:
+> A collection element named `M117-ch.fq`:
 >
 >```
-chrM   152 T C  4098.0 1440 0.99 0 0,1,575,863
-chrM 16519 T C 36574.0 1039 0.99 2 3,0,713,321
+>CHROM	POS	REF	ALT	QUAL	DP	AF	SB	DP4
+>chrM	152	T	C	4098.0	1440	0.998611	0	0,1,575,863
+>chrM	16519	T	C	36574.0	1039	0.995188	2	3,0,713,321
 >```
 >
->A collection element named `M117C1-bl.fq`:
+> A collection element named `M117C1-bl.fq`:
 >
 >```
->chrM   152 T C  4888.0 1235 1.00 0 0,0,548,687
->chrM 16519 T C 35220.0 1042 0.99 0 0,0,598,443
+>CHROM	POS	REF	ALT	QUAL	DP	AF	SB	DP4
+>chrM	152	T	C	4888.0	1235	1.0	0	0,0,548,687
+>chrM	16519	T	C	35220.0	1042	0.99904	0	0,0,598,443
 >```
 >
->A collection element named `M117C1-ch.fq`:
+> A collection element named `M117C1-ch.fq`:
 >
 >```
->chrM   152 T C  2757.0 1413 0.99 0 2,2,576,833
->chrM 16455 G A    54.0  100 0.04 0 89,7,4,0
->chrM 16519 T C 36363.0 1061 0.99 6 3,4,691,362
+>CHROM	POS	REF	ALT	QUAL	DP	AF	SB	DP4
+>chrM	152	T	C	2757.0	1413	0.997169	0	2,2,576,833
+>chrM	16455	G	A	54.0	100	0.04	0	89,7,4,0
+>chrM	16519	T	C	36363.0	1061	0.99246	6	3,4,691,362
 >```
 >
 {: .code-in}
@@ -312,18 +317,19 @@ We will have a single dataset as the output:
 
 > <code-out-title>A single dataset</code-out-title>
 >
->then the {% tool Collapse Collection %} will produce this:
+> then the {% tool Collapse Collection %} will produce this:
 >
 >```
->M117-bl.fq   chrM   152 T C  3707.0 1242 0.99 0 2,2,540,697
->M117-bl.fq   chrM 16519 T C 35149.0 1033 0.99 0 1,1,611,420
->M117-ch.fq   chrM   152 T C  4098.0 1440 0.99 0 0,1,575,863
->M117-ch.fq   chrM 16519 T C 36574.0 1039 0.99 2 3,0,713,321
->M117C1-bl.fq chrM   152 T C  4888.0 1235 1.00 0 0,0,548,687
->M117C1-bl.fq chrM 16519 T C 35220.0 1042 0.99 0 0,0,598,443
->M117C1-ch.fq chrM   152 T C  2757.0 1413 0.99 0 2,2,576,833
->M117C1-ch.fq chrM 16455 G A    54.0  100 0.04 0 89,7,4,0
->M117C1-ch.fq chrM 16519 T C 36363.0 1061 0.99 6 3,4,691,362
+>Sample	CHROM	POS	REF	ALT	QUAL	DP	AF	SB	DP4
+>M117-bl.fq	chrM	152	T	C	3707.0	1242	0.995974	0	2,2,540,697
+>M117-bl.fq	chrM	16519	T	C	35149.0	1033	0.998064	0	1,1,611,420
+>M117-ch.fq	chrM	152	T	C	4098.0	1440	0.998611	0	0,1,575,863
+>M117-ch.fq	chrM	16519	T	C	36574.0	1039	0.995188	2	3,0,713,321
+>M117C1-bl.fq	chrM	152	T	C	4888.0	1235	1.0	0	0,0,548,687
+>M117C1-bl.fq	chrM	16519	T	C	35220.0	1042	0.99904	0	0,0,598,443
+>M117C1-ch.fq	chrM	152	T	C	2757.0	1413	0.997169	0	2,2,576,833
+>M117C1-ch.fq	chrM	16455	G	A	54.0	100	0.04	0	89,7,4,0
+>M117C1-ch.fq	chrM	16519	T	C	36363.0	1061	0.99246	6	3,4,691,362
 >```
 {: .code-out}
 
@@ -339,7 +345,7 @@ From there you can import histories to make them your own.
 
 # Collection operations
 
-In this brief analysis we took four paired datasets, created a collection, analyzed this collection and finally created a single report. Such "lifecycle" is shown in the figure below. Here we started with eight fastq datasets representing four paired end samples. A paired collection was reduced to a list of BAM datasets by {% tool Map with BWA-MEM %}. Varinat calling by {% tool Call variants with LoFreq %} and field extraction with {% tool SnpSift %} maintained collection structure: these tools processed four individual datasets changing their formats from BAM to VCF, and from VCF to Tab-delimited. Finally, we collapsed collection by merging its content into a single dataset.
+In this brief analysis we took four paired datasets, created a collection, analyzed this collection and finally created a single report. Such "lifecycle" is shown in the figure below. Here we started with eight fastq datasets representing four paired end samples. A paired collection was reduced to a list of BAM datasets by {% tool Map with BWA-MEM %}. Variant calling by {% tool Call variants with LoFreq %} and field extraction with {% tool SnpSift %} maintained collection structure: these tools processed four individual datasets changing their formats from BAM to VCF, and from VCF to Tab-delimited. Finally, we collapsed collection by merging its content into a single dataset.
 
 ![Collection lifecycle](../../images/collections/collection_lifecycle.svg "Collection lifecycle. Arrows = individual fastq datasets; Four shades of yellow = four samples analyzed in this example. ")
 
@@ -357,11 +363,11 @@ Let's look at these categories in more detail:
 
 {% tool Extract dataset %} extracts datasets from a collection based on either position or identifier.
 
-The tool allow extracting datasets based on position (**The first dataset** and **Select by index** options) or name (**Select belement identifier** option). This tool effectively collapses the inner-most collection into a dataset. For nested collections (e.g a list of lists of lists: outer:middle:inner, extracting the inner dataset element) a new list is created where the selected element takes the position of the inner-most collection (so outer:middle, where middle is not a collection but the inner dataset element).
+The tool allow extracting datasets based on position (**The first dataset** and **Select by index** options) or name (**Select by element identifier** option). This tool effectively collapses the inner-most collection into a dataset. For nested collections (e.g a list of lists of lists: outer:middle:inner, extracting the inner dataset element) a new list is created where the selected element takes the position of the inner-most collection (so outer:middle, where middle is not a collection but the inner dataset element).
 
-### Filter empty
+### Filter empty datasets
 
-{% tool Filter empty %} removes empty elements from a collection.
+{% tool Filter empty datasets %} removes empty elements from a collection.
 
 This tool takes a dataset collection and filters out (removes) empty datasets. This is useful for continuing a multi-sample analysis when downstream tools require datasets to have content.
 
@@ -379,13 +385,13 @@ This tool takes a dataset collection and filters out (removes) datasets in the f
 
 {% tool Build list %} creates a new list collection from individual datasets or collections.
 
-This tool combines individual datasets or collections into a new collection. The simplest scenario is building a new colection from individual datasets (case **A** in the image below). You can merge a collection with individual dataset(s). In this case (see **B** in the image below) the individual dataset(s) will be merged with each element of the input collection to create a nested collection. Finally, two or more collection can be merged together creating a nested collection (case **C** in the image below).
+This tool combines individual datasets or collections into a new collection. The simplest scenario is building a new collection from individual datasets (case **A** in the image below). You can merge a collection with individual dataset(s). In this case (see **B** in the image below) the individual dataset(s) will be merged with each element of the input collection to create a nested collection. Finally, two or more collection can be merged together creating a nested collection (case **C** in the image below).
 
 ![Build list](../../images/collections/build_list.svg)
 
 ### Filter collection
 
-{% tool Filter collections %} removes elements from a collection using a list supplied in a file.
+{% tool Filter collection %} removes elements from a collection using a list supplied in a file.
 
 This tools allow filtering elements from a data collection.  It takes an input collection and a text file with names (i.e. identifiers). The tool behaviour is controlled by **How should the elements to remove be determined?** drop-down. It has the following options:
 
@@ -449,9 +455,9 @@ the tool will return two collections:
 
 {% tool Relabel identifiers %} changes identifiers of datasets within a collection using identifiers from a supplied file.
 
-New identifiers can be supplied as either a simple list or a tab-delimited file mapping old identifier to the new ones. This is controlled using **How should the new identifiers be specified?** drop-down:
+New identifiers can be supplied as either a simple list or a tab-delimited file mapping old identifiers to new ones. This is controlled using the **How should the new labels be specified?** drop-down:
 
-#### Using lines in a simple text file
+#### Use lines in a simple text file as new identifiers
 
 Given a collection:
 
@@ -504,6 +510,10 @@ the tool will return:
              [Dataset Beta]
              [Dataset Gamma]
 ```
+
+#### Use any two columns of a table for identifier mapping
+
+This option works similarly to the two-column mapping above, but allows selecting any two columns from an arbitrary multi-column tabular file to specify the old and new identifiers.
 
 ### Sort collection
 
@@ -561,12 +571,10 @@ The relationship between element names and tags is specified in a two column tab
 
 To create name: or group: tags prepend them with `#` (you can also use `name:`) or `group:`, respectively.
 
-More about tags
-
 > <tip-title>More about tags</tip-title>
 > Galaxy allows tagging datasets to facilitate analyses. There are several types of tags including simple tags, name tags, and group tags. **Simple** tags allow you to attach an alternative label to a dataset, which will make it easier to find it later. **Name** tags allow you to track propagation of a dataset through the analyses: all datasets derived from the initial dataset labeled with a name tag will inherit it. Finally, **group** tags allow you to label group of datasets. This is useful. for example, for differential expression analysis where you can have two groups of datasets labeled as "treatment" and "control".
 >
->To learn mote about tags go to [training site]({% link search.md %}?query=tags).
+>To learn more about tags go to [training site]({% link search.md %}?query=tags).
 {: .tip}
 
 ## Tools that change collection structure
@@ -583,7 +591,7 @@ This tool takes nested collections such as a list of lists or a list of dataset 
 
 {% tool Merge collections %} takes two or more collections and creates a single collection from them.
 
-By default the tool assumes that collections that are being merged have unique dataset names. If it not the case only one (the first) of the datasets with a repeated name will be included in the merged collection. For example, suppose you have two collections. Each has two datasets named "A" and "B":
+By default the tool assumes that collections that are being merged have unique dataset names. If it is not the case only one (the first) of the datasets with a repeated name will be included in the merged collection. For example, suppose you have two collections with overlapping dataset names ("A" and "B"):
 ```
  Collection 1: [Dataset A]
                [Dataset B]
@@ -593,7 +601,7 @@ By default the tool assumes that collections that are being merged have unique d
                [Dataset Y]
 ```
 
-Merging them will produce a single collection with only two datasets:
+Merging them will produce a single collection where duplicate elements are collapsed:
 
 ```
  Merged Collection: [Dataset A]
@@ -679,7 +687,7 @@ Output:
 ```
 
 
-#### Append suffix to conflicted element identifiers after first on encountered
+#### Append suffix to conflicted element identifiers after first one encountered
 
 Input:
 
@@ -721,7 +729,7 @@ Output:
 
 ```
  Merged Collection: [Dataset A_1]
-                    [Dataset B_2]
+                    [Dataset B_1]
                     [Dataset A_2]
                     [Dataset B_2]
                     [Dataset X_1]
@@ -732,9 +740,9 @@ Output:
 
 This option will simply trigger an error.
 
-### Zip collection
+### Zip collections
 
-{% tool Zip collection %} takes two collections and creates a paired collection from them.
+{% tool Zip collections %} takes two collections and creates a paired collection from them.
 
 If you have one collection containing only forward reads and one containing only reverse, this tools will "zip" them together into a simple paired collection. For example, given two collections with `forward` and `reverse` reads they can be "zipped" into a single paired collection:
 
@@ -752,7 +760,7 @@ Given a paired collection of forward and reverse reads this tool will "unzip" it
 
 ### Column join
 
-{% tool Column join %} merges elements of a collection on a given column.
+{% tool [Column join](toolshed.g2.bx.psu.edu/repos/iuc/collection_column_join/collection_column_join/0.0.3) %} merges elements of a collection on a given column.
 
 If you have a collection with three elements (image below), merging it on the first column will first produce a union on values found in the first column of each elements and then paste elements having the same value side-by-side:
 
@@ -760,7 +768,7 @@ If you have a collection with three elements (image below), merging it on the fi
 
 ### Collapse collection
 
-{% tool Collapse collection %} merges elements together (head-to-tail) in the order of the collection. Its power comes from the ability to add identifiers when it performs the merge. Identifiers can be added in variety of ways specified by the **Prepend File name** option as shown in the figure below (we used option **A** in the last step of this tutorial). **A** = `Same line and each line in dataset`; **B** = `Same line and only once per dataset`; **C** =  `Line above`
+{% tool Collapse collection %} merges elements together (head-to-tail) in the order of the collection. Its power comes from the ability to add identifiers when it performs the merge. Identifiers can be added in variety of ways specified by the **Prepend File name** option as shown in the figure below (we used option **A** in the last step of this tutorial). **A** = `Same line and each line in dataset`; **B** = `Same line and only once per dataset`; **C** =  `Line Above`
 
 ![Collapse collection](../../images/collections/collapse_collection.svg)
 
