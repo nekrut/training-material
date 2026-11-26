@@ -106,13 +106,11 @@ Because our data is *paired* we need to create a hierarchical collection called 
 
 ## Selecting Datasets and Building a Collection
 
-To begin creating a collection we need to select datasets we would like to bundle. This is done using checkbox button {% icon galaxy-selector %} of Galaxy's history menu. Figure 2 below shows selecting all eight datasets and opening the selection dropdown on `usegalaxy.org`.
+To begin creating a collection we need to select datasets we would like to bundle. This is done using checkbox button {% icon galaxy-selector %} of Galaxy's history menu. Figure 2 below shows selecting all eight datasets and opening **Advanced Build List** on `usegalaxy.org`.
 
-![selecting multiple datasets for list builder](../../images/collections/collections_select_datasets_build.png "Selecting multiple datasets and opening the collection builder menu in Galaxy's history panel.")
+![selecting multiple datasets for list builder](../../images/collections/collections_select_datasets_build.gif "Selecting multiple datasets and opening the collection builder on usegalaxy.org.")
 
-After selecting the datasets to be included in the collection, there are two options for building the collection: (1) **Auto Build List** and (2) **Advanced Build List**. Selecting **Advanced Build List** opens the Galaxy collection builder at the first step, which shows all six collection builder options (Figure 3). In this case Galaxy has automatically identified that the selected datasets are paired-end (as the dataset names contain `_1` and `_2`) and has pre-selected the **List of Paired Datasets** option, indicated by the box outlined in dark blue. If the selected datasets are not recognised as paired-end by Galaxy, then the **Flat List** option will be selected by default.
-
-![collection list builder type selection](../../images/collections/collections_list_builder_select_type.png "Step 1 of the List Builder on usegalaxy.org with List of Paired Datasets automatically selected.")
+After selecting the datasets to be included in the collection, there are two options for building the collection: (1) **Auto Build List** and (2) **Advanced Build List**. In the animation above, **Advanced Build List** was selected, which opens the Galaxy collection builder at the first step showing all six collection builder options. In this case Galaxy has automatically identified that the selected datasets are paired-end (as the dataset names contain `_1` and `_2`) and has pre-selected the **List of Paired Datasets** option, indicated by the box outlined in dark blue. If the selected datasets are not recognised as paired-end by Galaxy, then the **Flat List** option will be selected by default.
 
 > <comment-title>Using Auto Build List</comment-title>
 >
@@ -140,21 +138,19 @@ After selecting the datasets to be included in the collection, there are two opt
 > 
 {: .comment}
 
-After selecting the type of **List Builder**, in this instance **List of Paired Datasets**, click **Next** at the bottom of the page to progress to the **Auto Pairing** page (Figure 4). In this case Galaxy automatically assigned pairs using the `_1` and `_2` endings of dataset names. The paired datasets are shown under **Auto-matched Pairs**. Let's however pretend that this did not happen. Delete the text in the two **Filter text** text boxes (free text boxes pre-filled with `_1` and `_2`). The interface will change into its unpaired state (all datasets will be listed under **Un-matched Datasets**).
-
-![auto pairing step in list builder](../../images/collections/collections_list_builder_pairing.png "Step 2 (Auto Pairing) of the List Builder on usegalaxy.org matching forward (_1) and reverse (_2) pairs.")
+After selecting the type of **List Builder**, in this instance **List of Paired Datasets**, click **Next** at the bottom of the page to progress to the **Auto Pairing** page. In this case Galaxy automatically assigned pairs using the `_1` and `_2` endings of dataset names. The paired datasets are shown under **Auto-matched Pairs**. Let's however pretend that this did not happen. Delete the text in the two **Filter text** text boxes (free text boxes pre-filled with `_1` and `_2`). The interface will change into its unpaired state (all datasets will be listed under **Un-matched Datasets**).
 
 Here datasets containing the first (forward) and the second (reverse) read are differentiated by having `_1` and `_2` in the filename. We can use this feature in the dataset collection builder to pair our datasets. Type `_1` in the left **Filter text** text box and `_2` in the right. You will see that the dataset collection builder will automatically pair the datasets once both filters are set. Once all datasets have been assigned to a pair, click on **Next** at the bottom of the page to progress to the **Builder** page.
 
-The **Builder** page (Figure 5) again shows the datasets to be assigned to each pair and the corresponding *List Identifier* that will be used in the created collection (this will generally be the base of the dataset name, i.e. without the paired-end indicator). There are also options to remove the extensions from the dataset names (e.g. `.fq.gz`) and to hide the original dataset elements in the history, which are both toggled on by default. The new collection must be given a name before it can be created. Type `M117-collection` in the **Name** text box and create the collection by clicking **Build**. A new collection item will appear in the history and the original `.fq.gz` datasets will be hidden.
+The **Builder** page again shows the datasets to be assigned to each pair and the corresponding *List Identifier* that will be used in the created collection (this will generally be the base of the dataset name, i.e. without the paired-end indicator). There are also options to remove the extensions from the dataset names (e.g. `.fq.gz`) and to hide the original dataset elements in the history, which are both toggled on by default. The new collection must be given a name before it can be created. Type `M117-collection` in the **Name** text box and create the collection by clicking **Build**. A new collection item will appear in the history and the original `.fq.gz` datasets will be hidden. This entire process is demonstrated below in Figure 3.
 
-![using collection builder](../../images/collections/collections_create_collection.png "Step 3 (Builder) of the List Builder on usegalaxy.org with M117-collection named and ready to build.")
+![using collection builder](../../images/collections/collections_create_collection.gif "Stepping through the List Builder on usegalaxy.org to pair datasets and build M117-collection.")
 
 ## Viewing Datasets in a Paired-end Collection
 
-Clicking on a collection in the history will expand it to show the four pairs it contains. Clicking individual pairs will expand them further to reveal **forward** and **reverse** datasets, as shown below in Figure 6.
+Clicking on a collection in the history will expand it to show the four pairs it contains. Clicking individual pairs will expand them further to reveal **forward** and **reverse** datasets, and clicking a dataset reveals its details, as shown below in Figure 4.
 
-![expanding collection](../../images/collections/collections_viewing_datasets.png "Clicking a paired collection in the history panel and opening a pair reveals its forward and reverse datasets.")
+![expanding collection](../../images/collections/collections_viewing_datasets.gif "Inspecting M117-collection and its forward/reverse datasets in the History panel on usegalaxy.org.")
 
 # Processing data organized as a collection
 
